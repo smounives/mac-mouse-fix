@@ -90,6 +90,20 @@
     }
 }
 
+- (BOOL)hasPressedButtons {
+    return _state.count > 0;
+}
+
+- (BOOL)hasPressedButton:(MFMouseButtonNumber)button {
+    for (NSDictionary *buttonState in _state) {
+        NSNumber *buttonNumber = buttonState[kMFButtonModificationPreconditionKeyButtonNumber];
+        if (buttonNumber.intValue == button) {
+            return YES;
+        }
+    }
+    return NO;
+}
+
 /// Helper
 
 static BOOL removeStateForButton(ButtonModifierState state, MFMouseButtonNumber button) {

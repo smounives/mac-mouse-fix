@@ -62,6 +62,7 @@ static CFTimeInterval _lastScrollAnalysisResultTimeStamp;
 
 
 static MFReadWriteTracker _readWriteTracker;
+static BOOL _wasScrollingEnabledLastTick = YES;
 
 #define kListenerID @"Scroll"
 
@@ -189,6 +190,19 @@ static void eventTapCallback(MFEventType eventType, CGEventRef *eventPtr) {
     /// Filter out scroll events by wacom tablet
     if (CGEvent_IsWacomEvent(event))
         return;
+    
+    /// Enforce per-application Scrolling policy (pointer-targeted).
+    /// Returns before `heavyProcessing` and before `*eventPtr = NULL` so both plain
+    /// scrolling and button-modified scroll pass through natively.
+    if (![AppPolicyManager.shared isScrollEnabledForEvent:event]) {
+        if (_wasScrollingEnabledLastTick) {
+            allowNestedReadOrWrite()
+            [Scroll resetState];
+            _wasScrollingEnabledLastTick = NO;
+        }
+        return;
+    }
+    _wasScrollingEnabledLastTick = YES;
     
     /// Get timestamp
     ///     Get timestamp here instead of _scrollQueue for accurate timing

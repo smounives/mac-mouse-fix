@@ -63,6 +63,17 @@
 	</dict>
 	<key>Remaps</key>
 	<array/>
+	<key>AppPolicies</key>
+	<dict>
+		<key>schemaVersion</key>
+		<integer>1</integer>
+		<key>scrollListMode</key>
+		<string>blocklist</string>
+		<key>buttonListMode</key>
+		<string>blocklist</string>
+		<key>applications</key>
+		<array/>
+	</dict>
 	<key>State</key>
 	<dict>
 		<key>remapsAreInitialized</key>
@@ -79,7 +90,7 @@
 	<key>Constants</key>
 	<dict>
 		<key>configVersion</key>
-		<integer>24</integer>
+		<integer>25</integer>
 		<key>defaultRemaps</key>
 		<dict>
 			<key>threeButtons</key>

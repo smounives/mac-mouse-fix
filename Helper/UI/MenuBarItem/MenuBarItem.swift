@@ -17,7 +17,7 @@
 
 import Foundation
 
-@objc class MenuBarItem: NSObject {
+@objc class MenuBarItem: NSObject, NSMenuDelegate {
     
     // MARK: Vars and outlets
     
@@ -35,6 +35,11 @@ import Foundation
     
     @IBOutlet weak var appCompatHintItem: NSMenuItem!
     @IBOutlet var appCompatHintView: NSView!
+    
+    private var currentAppSeparator: NSMenuItem?
+    private var currentAppHeaderItem: NSMenuItem?
+    private var currentAppButtonsItem: NSMenuItem?
+    private var currentAppScrollItem: NSMenuItem?
     
     // MARK: Init
     
@@ -59,6 +64,7 @@ import Foundation
         /// Turn off menuItem autoenabling
         ///     So we can control enabling through SwitchMaster
         statusItem?.menu?.autoenablesItems = false
+        statusItem?.menu?.delegate = self
         
         /// Setup group menu item
         /// `.indentationLevel` doesn't work. Do indentation in IB autolayout instead
@@ -169,6 +175,94 @@ import Foundation
     @IBAction func checkUpdates(_ sender: Any) {
         
         /// Implement?
+    }
+    
+    // MARK: - Per-App Quick Toggles (NSMenuDelegate)
+    
+    func menuNeedsUpdate(_ menu: NSMenu) {
+        assertRunLoop(CFRunLoopGetMain())
+        guard menu === self.menu else { return }
+        updateCurrentAppSection()
+    }
+    
+    private func updateCurrentAppSection() {
+        let snap = AppPolicyManager.shared.currentMenuBarSnapshot()
+        let showSection = (snap.identity != nil && !snap.isSelfApp && snap.identity?.canonicalPath != nil)
+        
+        if !showSection {
+            removeCurrentAppSectionItems()
+            return
+        }
+        
+        if currentAppHeaderItem == nil {
+            let sep = NSMenuItem.separator()
+            let header = NSMenuItem(title: "", action: nil, keyEquivalent: "")
+            header.isEnabled = false
+            
+            let btnItem = NSMenuItem(
+                title: MFLocalizedString("menubar.current-app.buttons", comment: "Menu bar item toggle for Buttons in current frontmost app"),
+                action: #selector(toggleCurrentAppButtons(_:)),
+                keyEquivalent: ""
+            )
+            btnItem.target = self
+            btnItem.indentationLevel = 1
+            if #available(macOS 11.0, *) {
+                btnItem.image = NSImage(systemSymbolName: "rectangle", accessibilityDescription: nil)
+            }
+            
+            let scrItem = NSMenuItem(
+                title: MFLocalizedString("menubar.current-app.scrolling", comment: "Menu bar item toggle for Scrolling in current frontmost app"),
+                action: #selector(toggleCurrentAppScroll(_:)),
+                keyEquivalent: ""
+            )
+            scrItem.target = self
+            scrItem.indentationLevel = 1
+            if #available(macOS 11.0, *) {
+                scrItem.image = NSImage(systemSymbolName: "arrow.up.and.down", accessibilityDescription: nil)
+            }
+            
+            let insertIndex = max(0, menu.items.count - 2)
+            menu.insertItem(sep, at: insertIndex)
+            menu.insertItem(header, at: insertIndex + 1)
+            menu.insertItem(btnItem, at: insertIndex + 2)
+            menu.insertItem(scrItem, at: insertIndex + 3)
+            
+            currentAppSeparator = sep
+            currentAppHeaderItem = header
+            currentAppButtonsItem = btnItem
+            currentAppScrollItem = scrItem
+        }
+        
+        currentAppHeaderItem?.title = snap.displayName ?? ""
+        currentAppHeaderItem?.image = snap.icon
+        currentAppButtonsItem?.state = snap.buttonsEnabled ? .on : .off
+        currentAppScrollItem?.state = snap.scrollEnabled ? .on : .off
+    }
+    
+    private func removeCurrentAppSectionItems() {
+        for item in [currentAppSeparator, currentAppHeaderItem, currentAppButtonsItem, currentAppScrollItem] {
+            if let item, menu.items.contains(item) {
+                menu.removeItem(item)
+            }
+        }
+        currentAppSeparator = nil
+        currentAppHeaderItem = nil
+        currentAppButtonsItem = nil
+        currentAppScrollItem = nil
+    }
+    
+    @objc private func toggleCurrentAppButtons(_ sender: NSMenuItem) {
+        assertRunLoop(CFRunLoopGetMain())
+        let targetEnabled = (sender.state != .on)
+        sender.state = targetEnabled ? .on : .off
+        AppPolicyManager.shared.toggleDomainForCurrentFrontmostApp(domain: .buttons, targetEnabled: targetEnabled)
+    }
+    
+    @objc private func toggleCurrentAppScroll(_ sender: NSMenuItem) {
+        assertRunLoop(CFRunLoopGetMain())
+        let targetEnabled = (sender.state != .on)
+        sender.state = targetEnabled ? .on : .off
+        AppPolicyManager.shared.toggleDomainForCurrentFrontmostApp(domain: .scrolling, targetEnabled: targetEnabled)
     }
     
 }

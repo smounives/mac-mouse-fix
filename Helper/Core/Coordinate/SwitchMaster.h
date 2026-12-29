@@ -22,3 +22,5 @@ void SwitchMaster_AttachedDevicesChanged(MF_SWIFT_UNBRIDGED(NSArray *)devices)  
 void SwitchMaster_RemapsChanged(MF_SWIFT_UNBRIDGED(NSDictionary *)remaps)                NS_REFINED_FOR_SWIFT;
 void SwitchMaster_ScrollConfigChanged(ScrollConfig *scrollConfig);
 void SwitchMaster_ModifiersChanged(MF_SWIFT_UNBRIDGED(NSDictionary *)modifiers)          NS_REFINED_FOR_SWIFT;
+void SwitchMaster_AppPolicyChanged(bool buttonsEnabledForFrontmostApp, bool scrollAlwaysDisabledByAppPolicy);
+void SwitchMaster_ButtonInFlightSessionChanged(bool hasInFlightSession);

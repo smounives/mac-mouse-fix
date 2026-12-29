@@ -45,7 +45,7 @@ class TabViewController: NSTabViewController {
     
     // MARK: Constants
     ///     TODO: Think about using validTabs in different places / if using it at all makes sense in the grand architecture
-    private let validTabs = ["general", "buttons", "scrolling", "about"]
+    private let validTabs = ["general", "buttons", "scrolling", "apps", "about"]
     
     private var window: ResizingTabWindow? {
         if let w = self.tabView.window as? ResizingTabWindow {
@@ -348,6 +348,23 @@ class TabViewController: NSTabViewController {
         super.viewDidLoad()
         /// Debug
         DDLogDebug("TBS tabview didLoad")
+        
+        /// Insert dedicated "Apps" tab before "About"
+        if tabViewItem(identifier: "apps") == nil {
+            let appsVC = AppsTabController()
+            let appsItem = NSTabViewItem(viewController: appsVC)
+            appsItem.identifier = "apps"
+            appsItem.label = MFLocalizedString("apps-tab.title", comment: "Toolbar > Apps Tab Button")
+            if #available(macOS 11.0, *) {
+                appsItem.image = NSImage(systemSymbolName: "square.grid.2x2", accessibilityDescription: nil)
+            }
+            if let aboutItem = tabViewItem(identifier: "about"),
+               let aboutIndex = tabViewItems.firstIndex(of: aboutItem) {
+                insertTabViewItem(appsItem, at: aboutIndex)
+            } else {
+                addTabViewItem(appsItem)
+            }
+        }
     }
     
     override func viewWillAppear() {

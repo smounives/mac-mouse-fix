@@ -116,6 +116,10 @@
 		4F7D97A628AEB2EE00C11E79 /* AboutTabController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F7D97A528AEB2EE00C11E79 /* AboutTabController.swift */; };
 		4F7F47C528A5A01600290BBD /* ReactiveConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FDC127528A2C6160076972E /* ReactiveConfig.swift */; };
 		4F7F47CB28A5A03100290BBD /* ReactiveConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FDC127528A2C6160076972E /* ReactiveConfig.swift */; };
+		A10000000000000000000002 /* AppPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000001 /* AppPolicy.swift */; };
+		A10000000000000000000003 /* AppPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000001 /* AppPolicy.swift */; };
+		A10000000000000000000005 /* AppPolicyManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000004 /* AppPolicyManager.swift */; };
+		A10000000000000000000007 /* AppsTabController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000006 /* AppsTabController.swift */; };
 		4F7F47D128A5B86900290BBD /* Config.m in Sources */ = {isa = PBXBuildFile; fileRef = 4FF6660E25F2C93A00689B77 /* Config.m */; };
 		4F7F47D328A6EFC800290BBD /* SharedAssets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 4F7F47D228A6EFC800290BBD /* SharedAssets.xcassets */; };
 		4F7F47D428A6EFC800290BBD /* SharedAssets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 4F7F47D228A6EFC800290BBD /* SharedAssets.xcassets */; };
@@ -1024,6 +1028,9 @@
 		4FDB94332FE75270001E05CB /* FixDockSwipes.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = FixDockSwipes.m; sourceTree = "<group>"; };
 		4FDB94342FE75270001E05CB /* main.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = main.m; sourceTree = "<group>"; };
 		4FDC127528A2C6160076972E /* ReactiveConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReactiveConfig.swift; sourceTree = "<group>"; };
+		A10000000000000000000001 /* AppPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppPolicy.swift; sourceTree = "<group>"; };
+		A10000000000000000000004 /* AppPolicyManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppPolicyManager.swift; sourceTree = "<group>"; };
+		A10000000000000000000006 /* AppsTabController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppsTabController.swift; sourceTree = "<group>"; };
 		4FDE757D28B0E66900662314 /* License.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = License.h; sourceTree = "<group>"; };
 		4FDE759928B1401400662314 /* License.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = License.swift; sourceTree = "<group>"; };
 		4FDE759D28B174E700662314 /* TrialCounter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrialCounter.swift; sourceTree = "<group>"; };
@@ -1681,6 +1688,7 @@
 				4FF6660D25F2C93A00689B77 /* Config.h */,
 				4FF6660E25F2C93A00689B77 /* Config.m */,
 				4FDC127528A2C6160076972E /* ReactiveConfig.swift */,
+				A10000000000000000000001 /* AppPolicy.swift */,
 				4FD9A7CF28BA2A650006DF4B /* SecureStorage */,
 			);
 			path = Config;
@@ -1777,6 +1785,7 @@
 			isa = PBXGroup;
 			children = (
 				4F909CF628A0C3D2009349A2 /* GeneralTabController.swift */,
+				A10000000000000000000006 /* AppsTabController.swift */,
 				4F6F67A128A8188000C6C40F /* ButtonTab */,
 				4F909CF728A0C3D2009349A2 /* ScrollTabController.swift */,
 				4F909CF828A0C3D2009349A2 /* PointerTabController.swift */,
@@ -2654,6 +2663,7 @@
 				4F67978A2DCFB76100516167 /* DevToggles.h */,
 				4F67978B2DCFB76100516167 /* DevToggles.m */,
 				4FD0A71027B295F600FFCD12 /* GeneralConfig.swift */,
+				A10000000000000000000004 /* AppPolicyManager.swift */,
 				4FD860CB266EF55A004F76C8 /* ScrollConfig.swift */,
 				4FCB2609292F91D70066EE56 /* ReactiveScrollConfig.swift */,
 				4FA83A2D268288D900F3A31B /* PointerConfig.swift */,
@@ -3562,6 +3572,8 @@
 				4FA08EED3092A6F7000DC578 /* MFDescriptionWithIndent.m in Sources */,
 				4FCC354D2C6296FF009E1908 /* CoolSFSymbolsFont.m in Sources */,
 				4F7F47CB28A5A03100290BBD /* ReactiveConfig.swift in Sources */,
+				A10000000000000000000002 /* AppPolicy.swift in Sources */,
+				A10000000000000000000007 /* AppsTabController.swift in Sources */,
 				4FE78C452C502A5F00C54103 /* NSString+Additions.m in Sources */,
 				4FFA973B2EC2261600A52849 /* MFSimpleDataClass.m in Sources */,
 				4F909D3C28A0C3D2009349A2 /* ModCaptureFieldEditor.swift in Sources */,
@@ -3847,6 +3859,8 @@
 				4FF504B7308E35B60080000B /* WarpDeltaCompensator.m in Sources */,
 				4FF0255427B007FC00923107 /* ModifiedDragOutputFakeDrag.m in Sources */,
 				4F7F47C528A5A01600290BBD /* ReactiveConfig.swift in Sources */,
+				A10000000000000000000003 /* AppPolicy.swift in Sources */,
+				A10000000000000000000005 /* AppPolicyManager.swift in Sources */,
 				4FF8C89A28955491007EC31F /* ClickCycle.swift in Sources */,
 				4FA83A2E268288D900F3A31B /* PointerConfig.swift in Sources */,
 				4FE78C3B2C50177800C54103 /* DisableSwiftBridging.swift in Sources */,
@@ -4104,7 +4118,7 @@
 					"$(PROJECT_DIR)/Frameworks/**",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 10.15.0;
-				MARKETING_VERSION = 3.1.0;
+				MARKETING_VERSION = 3.2.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.nuebling.mac-mouse-fix";
@@ -4147,7 +4161,7 @@
 					"$(PROJECT_DIR)/Frameworks/**",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 10.15.0;
-				MARKETING_VERSION = 3.1.0;
+				MARKETING_VERSION = 3.2.0;
 				MTL_FAST_MATH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.nuebling.mac-mouse-fix";
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -4384,6 +4398,7 @@
 					"$(PROJECT_DIR)/Frameworks/**",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 10.15.0;
+				MARKETING_VERSION = 3.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.nuebling.mac-mouse-fix.helper";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -4429,6 +4444,7 @@
 					"$(PROJECT_DIR)/Frameworks/**",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 10.15.0;
+				MARKETING_VERSION = 3.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.nuebling.mac-mouse-fix.helper";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";

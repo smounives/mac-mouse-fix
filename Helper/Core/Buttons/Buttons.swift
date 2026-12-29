@@ -15,6 +15,8 @@ import Cocoa
 
     static private var clickCycle = ClickCycle()
     static private var buttonModifiers = ButtonModifiers()
+    static private var inFlightTracker = ButtonInFlightTracker()
+    static private var lastReportedInFlightState = false
     @objc static var useButtonModifiers = false
     
     /// Vars that we only update once per clickCycle
@@ -26,6 +28,30 @@ import Cocoa
     private static var isInitialized = false
     private static func coolInitialize() {
         isInitialized = true
+        clickCycle.onCycleKilled = {
+            syncInFlightSessionState()
+        }
+    }
+    
+    private static func syncInFlightSessionState() {
+        let inFlight = !inFlightTracker.isEmpty ||
+            clickCycle.hasActiveCycleOrPendingRelease ||
+            buttonModifiers.hasPressedButtons()
+        if inFlight != lastReportedInFlightState {
+            lastReportedInFlightState = inFlight
+            SwitchMaster_ButtonInFlightSessionChanged(inFlight)
+        }
+    }
+    
+    @objc static func handleButtonsDisabledByAppPolicy() {
+        assertRunLoop(IOThread.runLoop())
+        ModifiedDrag.deactivate(withCancel: true)
+        if !inFlightTracker.isEmpty || clickCycle.hasActiveCycleOrPendingRelease || buttonModifiers.hasPressedButtons() {
+            syncInFlightSessionState()
+        } else {
+            clickCycle.kill()
+            syncInFlightSessionState()
+        }
     }
     
     /// Handling input
@@ -37,6 +63,29 @@ import Cocoa
         
             /// Init
         if !isInitialized { coolInitialize() }
+        
+        let buttonInt = button.intValue
+        let buttonsEnabled = AppPolicyManager.shared.isButtonsEnabledForFrontmostApp
+        
+        if !buttonsEnabled {
+            if mouseDown {
+                return kMFEventPassThroughApproval
+            }
+            let hasCapturedDown = inFlightTracker.consumeIfCaptured(button: buttonInt)
+            let hasTrackedCycle = clickCycle.isActiveFor(button: button) ||
+                clickCycle.hasPendingRelease(for: buttonInt) ||
+                buttonModifiers.hasPressedButton(MFMouseButtonNumber(button.uint32Value))
+            if !hasCapturedDown && !hasTrackedCycle {
+                return kMFEventPassThroughApproval
+            }
+            /// Drain matching mouseUp for a press that started in an enabled app so no orphan release leaks.
+            clickCycle.handleClick(device: device, button: ButtonNumber(truncating: button), downNotUp: false, maxClickLevel: maxClickLevel, triggerCallback: { _, _, _, _, _ in })
+            if useButtonModifiers {
+                buttonModifiers.update(withButton: MFMouseButtonNumber(button.uint32Value), clickLevel: 1, downNotUp: false)
+            }
+            syncInFlightSessionState()
+            return kMFEventPassThroughRefusal
+        }
         
         /// Get remaps
         /// Accessing the dict like this is super slow. Casting to NSDictionary and using NSDictionary API to access it's values might fix that. See https://stackoverflow.com/questions/57555444/accessing-object-c-nsdictionary-values-in-swift-is-slow
@@ -65,6 +114,10 @@ import Cocoa
         
         /// Decide passthrough
         if self.maxClickLevel == 0 {
+            if !mouseDown {
+                _ = inFlightTracker.consumeIfCaptured(button: buttonInt)
+                syncInFlightSessionState()
+            }
             return kMFEventPassThroughApproval
         }
         
@@ -170,6 +223,13 @@ import Cocoa
             ///
             Modifiers.handleModificationHasBeenUsed()
         })
+        
+        if mouseDown {
+            inFlightTracker.recordCapturedDown(button: buttonInt)
+        } else {
+            _ = inFlightTracker.consumeIfCaptured(button: buttonInt)
+        }
+        syncInFlightSessionState()
         
         return passThroughEvaluation
     }

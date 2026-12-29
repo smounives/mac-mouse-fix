@@ -196,6 +196,7 @@
             [ModifiedDrag load_Manual];
 
             SwitchMaster_Load_Manual(); /// Moved this up since `[Config load_Manual]` calls into it [Oct 2026]
+            [AppPolicyManager.shared load_Manual];
 
             [Config load_Manual];
 

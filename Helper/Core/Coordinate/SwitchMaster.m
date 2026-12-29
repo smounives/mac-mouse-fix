@@ -118,6 +118,9 @@
     bool _isLockedDown;
     bool _userIsActive;
     bool _addModeIsEnabled;
+    bool _buttonsDisabledByAppPolicy;
+    bool _scrollAlwaysDisabledByAppPolicy;
+    bool _buttonsHaveInFlightSession;
 
     /// `_events`
     ///     From the `_latest` and `Misc` state, we derive facts about how the program wants to treat different events.
@@ -347,6 +350,26 @@ void SwitchMaster_ModifiersChanged(NSDictionary *modifiers) { /// This is the on
                                              "New modifiers: %@",
                                              [modifiers mf_descriptionWithIndent: 0]);
 }
+void SwitchMaster_AppPolicyChanged(bool buttonsEnabledForFrontmostApp, bool scrollAlwaysDisabledByAppPolicy) {
+    assertRunLoop([IOThread runLoop]); readsAndWritesState(&_readWriteTracker); returnIfNotInitialized();
+
+    _state->_buttonsDisabledByAppPolicy = !buttonsEnabledForFrontmostApp;
+    _state->_scrollAlwaysDisabledByAppPolicy = scrollAlwaysDisabledByAppPolicy;
+
+    if (processChangedState()) logWithState(@"Toggled due to appPolicy change.\n"
+                                             "New state - buttonsDisabled: %d, scrollAlwaysDisabled: %d",
+                                             _state->_buttonsDisabledByAppPolicy, _state->_scrollAlwaysDisabledByAppPolicy);
+}
+void SwitchMaster_ButtonInFlightSessionChanged(bool hasInFlightSession) {
+    assertRunLoop([IOThread runLoop]); readsAndWritesState(&_readWriteTracker); returnIfNotInitialized();
+
+    if (_state->_buttonsHaveInFlightSession == hasInFlightSession) return;
+    _state->_buttonsHaveInFlightSession = hasInFlightSession;
+
+    if (processChangedState()) logWithState(@"Toggled due to buttonInFlightSession change.\n"
+                                             "New state - buttonsHaveInFlightSession: %d",
+                                             _state->_buttonsHaveInFlightSession);
+}
 
 
 static bool processChangedState(void) {
@@ -365,8 +388,18 @@ static bool processChangedState(void) {
     }
 
     /// Get reusable filter thing for the next two steps [Oct 2026]
+    MFEventType appPolicyDisabledEvents = 0;
+    if (!_state->_addModeIsEnabled) {
+        if (_state->_buttonsDisabledByAppPolicy && !_state->_buttonsHaveInFlightSession) {
+            appPolicyDisabledEvents |= kMFEventType_AllButtons;
+        }
+        if (_state->_scrollAlwaysDisabledByAppPolicy) {
+            appPolicyDisabledEvents |= kMFEventType_ScrollWheel;
+        }
+    }
     MFEventType baseModifiableEvents = _state->_eventsSupportedBySomeDevice &
                                       ~_state->_eventsKilledBySwitch &
+                                      ~appPolicyDisabledEvents &
                                       ~kMFEventType_ButtonBlacklist;    /// This is how we apply `kMFEventType_ButtonBlacklist` to the *modifiable* events [Oct 2026]. (Not sure if convoluted)
 
     /// Toggle the modifier processing [Oct 2026]

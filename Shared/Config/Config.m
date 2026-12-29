@@ -169,6 +169,7 @@ static void updateDerivedStates(void) {
         loadOverridesForApp(@"");
 
         /// Notify other modules
+        [AppPolicyManager.shared reload];
         [Remap reload];
         [ScrollConfig reload];
         //[Scroll decide];
@@ -582,6 +583,20 @@ static void _loadAndRepair(void) {
                     removeFromConfig(@"License.licenseReasonCache");
                     
                     currentVersion = 24;
+                } else if (currentVersion == 24) {
+                
+                    /// 24 -> 25
+                    ///     Adds top-level `AppPolicies` dictionary for per-application Buttons/Scrolling blocklist & allowlist.
+                    log(Info, "Upgrading configVersion from 24 to 25...");
+                    
+                    if ([self->_config objectForCoolKeyPath:kMFConfigKeyAppPolicies] == nil) {
+                        NSObject *defaultPolicies = [defaultConfig objectForCoolKeyPath:kMFConfigKeyAppPolicies];
+                        if (defaultPolicies != nil) {
+                            setConfig(kMFConfigKeyAppPolicies, [defaultPolicies mutableCopy]);
+                        }
+                    }
+                    
+                    currentVersion = 25;
                 }
                 /// [Oct 2026], (For the release after 3.1.0) added `License.licenseStateCacheHash_AgainstLicenseKey` and `License.licenseStateCacheHash_AgainstDeviceUID` and removed `License.licenseStateCacheHash`
                 ///     but it doesn't need migration here or a new configVersion

@@ -102,6 +102,13 @@ class ClickCycle: NSObject {
         guard let state = state else { return false }
         return state.button == ButtonNumber(truncating: button)
     }
+    var hasActiveCycleOrPendingRelease: Bool {
+        return state != nil || !releaseCallbacks.isEmpty
+    }
+    func hasPendingRelease(for button: ButtonNumber) -> Bool {
+        return releaseCallbacks[button] != nil
+    }
+    var onCycleKilled: (() -> Void)? = nil
     
     func handleClick(device: Device, button: ButtonNumber, downNotUp mouseDown: Bool, maxClickLevel: Int, triggerCallback: @escaping ClickCycleTriggerCallback) {
         
@@ -235,6 +242,7 @@ class ClickCycle: NSObject {
                     if self.state == nil { return } /// Guard race conditions. Not totally sure why this happens. Update: [Sep 2026] This note is from before 'No more dispatch queues' refactor, might be fixed now.
                     self.callTriggerCallback(triggerCallback, ClickCycleTriggerPhase.levelExpired, self.state!.clickLevel, device, button)
                     self.kill()
+                    self.onCycleKilled?()
                 })
             } else {
                 /// mouseUp
