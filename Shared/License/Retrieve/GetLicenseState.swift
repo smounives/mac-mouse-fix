@@ -164,17 +164,10 @@ fileprivate func _DDLogError(_ m: @autoclosure () -> String) { DDLogError("GetLi
         #endif
         
         /// Implement freeCountries
-        
-        if let regionCode = LicenseUtility.currentRegionCode() {
-            let config = await GetLicenseConfig.get() /// This makes an internet connection - therefore we should probably check this 'override' after the others - to avoid any non-essential internet connections.
-            let isFreeCountry = config.freeCountries.contains(regionCode)
-            if isFreeCountry {
-                return MFLicenseState(isLicensed: true, freshness: kMFValueFreshnessFresh, licenseTypeInfo: MFLicenseTypeInfoFreeCountry(regionCode: regionCode))
-            }
-        }
-        
-        /// Default case - no overrides
-        return nil
+        ///     Every region is free: skip the region check against `config.freeCountries`.
+        ///     This also avoids fetching the licenseConfig, which would make an internet connection.
+        let regionCode = LicenseUtility.currentRegionCode() ?? ""
+        return MFLicenseState(isLicensed: true, freshness: kMFValueFreshnessFresh, licenseTypeInfo: MFLicenseTypeInfoFreeCountry(regionCode: regionCode))
     }
     
     private static let licenseStateFromFallback: MFLicenseState = MFLicenseState(isLicensed: false,
