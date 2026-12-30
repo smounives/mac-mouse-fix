@@ -2138,6 +2138,29 @@
         }
       }
     },
+    "apps-tab.hint.reverse-global" : {
+      "comment" : "Note that Reverse Direction stays global",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reverse Direction stays global"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "反转方向始终全局生效"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "反轉方向始終全域生效"
+          }
+        }
+      }
+    },
     "apps-tab.mode.allowlist" : {
       "comment" : "Per-domain policy mode: Allowlist",
       "localizations" : {

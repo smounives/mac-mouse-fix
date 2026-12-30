@@ -240,11 +240,12 @@ final class AppsTabController: NSViewController, NSTableViewDataSource, NSTableV
         titleLabel.font = NSFont.systemFont(ofSize: 13, weight: .semibold)
         titleLabel.textColor = .labelColor
 
-        let hintLabel = NSTextField(labelWithString: "")
+        let hintLabel = NSTextField(wrappingLabelWithString: "")
         hintLabel.translatesAutoresizingMaskIntoConstraints = false
         hintLabel.font = NSFont.systemFont(ofSize: 11)
         hintLabel.textColor = .secondaryLabelColor
-        hintLabel.lineBreakMode = .byTruncatingTail
+        hintLabel.maximumNumberOfLines = 2
+        hintLabel.lineBreakMode = .byWordWrapping
 
         let textStack = NSStackView(views: [titleLabel, hintLabel])
         textStack.orientation = .vertical
@@ -502,9 +503,11 @@ final class AppsTabController: NSViewController, NSTableViewDataSource, NSTableV
             ? MFLocalizedString("apps-tab.hint.allowlist", comment: "Hint when Allowlist mode is active")
             : MFLocalizedString("apps-tab.hint.blocklist", comment: "Hint when Blocklist mode is active")
 
-        scrollModeHint.stringValue = (policies.scrollListMode == .allowlist)
+        let scrollHintSuffix = MFLocalizedString("apps-tab.hint.reverse-global", comment: "Note that Reverse Direction stays global")
+        let baseScrollHint = (policies.scrollListMode == .allowlist)
             ? MFLocalizedString("apps-tab.hint.allowlist", comment: "Hint when Allowlist mode is active")
             : MFLocalizedString("apps-tab.hint.blocklist", comment: "Hint when Blocklist mode is active")
+        scrollModeHint.stringValue = "\(baseScrollHint) · \(scrollHintSuffix)"
 
         let prevSelected = tableView.selectedRow
         tableView.reloadData()

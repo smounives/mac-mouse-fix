@@ -120,6 +120,7 @@
     bool _addModeIsEnabled;
     bool _buttonsDisabledByAppPolicy;
     bool _scrollAlwaysDisabledByAppPolicy;
+    bool _scrollReverseDirectionEnabled;
     bool _buttonsHaveInFlightSession;
 
     /// `_events`
@@ -329,10 +330,11 @@ void SwitchMaster_ScrollConfigChanged(ScrollConfig *scrollConfig) {
     assertRunLoop([IOThread runLoop]); readsAndWritesState(&_readWriteTracker); returnIfNotInitialized();
 
     _state->_latestScrollConfig = scrollConfig;
+    _state->_scrollReverseDirectionEnabled = (scrollConfig.u_invertDirection == kMFScrollInversionInverted);
 
     bool scrollModifiedByDefault = (scrollConfig.smoothEnabled ||
                                    scrollConfig.u_speed != kMFScrollSpeedSystem ||
-                                   scrollConfig.u_invertDirection == kMFScrollInversionInverted);
+                                   _state->_scrollReverseDirectionEnabled);
 
     if (!scrollModifiedByDefault) _state->_eventsModifiedByDefault &= ~kMFEventType_ScrollWheel;
     else                          _state->_eventsModifiedByDefault |= kMFEventType_ScrollWheel;
@@ -393,7 +395,7 @@ static bool processChangedState(void) {
         if (_state->_buttonsDisabledByAppPolicy && !_state->_buttonsHaveInFlightSession) {
             appPolicyDisabledEvents |= kMFEventType_AllButtons;
         }
-        if (_state->_scrollAlwaysDisabledByAppPolicy) {
+        if (_state->_scrollAlwaysDisabledByAppPolicy && !_state->_scrollReverseDirectionEnabled) {
             appPolicyDisabledEvents |= kMFEventType_ScrollWheel;
         }
     }

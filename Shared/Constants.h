@@ -86,7 +86,7 @@ typedef enum {
 
 #define kMFWebsiteAddress  @"https://noah-nuebling.github.io/mac-mouse-fix-website"
 #define kMFWebsiteRepoAddressRaw @"https://raw.githubusercontent.com/noah-nuebling/mac-mouse-fix-website/gh-pages"
-#define kMFUpdateFeedRepoAddressRaw @"https://raw.githubusercontent.com/noah-nuebling/mac-mouse-fix/update-feed"
+#define kMFUpdateFeedRepoAddressRaw @"https://raw.githubusercontent.com/smounives/mac-mouse-fix/update-feed"
 #define kMFLicenseInfoURLSub @"licenseinfo/config.json"
 
 /// Sparkle

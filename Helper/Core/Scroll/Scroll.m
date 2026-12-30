@@ -193,12 +193,16 @@ static void eventTapCallback(MFEventType eventType, CGEventRef *eventPtr) {
     
     /// Enforce per-application Scrolling policy (pointer-targeted).
     /// Returns before `heavyProcessing` and before `*eventPtr = NULL` so both plain
-    /// scrolling and button-modified scroll pass through natively.
+    /// scrolling enhancements and button-modified scroll pass through natively.
+    /// Global "Reverse Direction" is decoupled from per-app Scrolling switches and still applies.
     if (![AppPolicyManager.shared isScrollEnabledForEvent:event]) {
         if (_wasScrollingEnabledLastTick) {
             allowNestedReadOrWrite()
             [Scroll resetState];
             _wasScrollingEnabledLastTick = NO;
+        }
+        if (ScrollConfig.defaultInstance.u_invertDirection == kMFScrollInversionInverted) {
+            [ScrollUtility invertScrollEvent:event direction:kMFScrollInversionInverted];
         }
         return;
     }
